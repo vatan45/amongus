@@ -18,7 +18,7 @@ type StatusResponse = {
   remaining_founders: number;
   ejected_founder: {
     name: string;
-    is_impostor: number;
+    is_impostor: boolean;
   } | null;
 };
 
@@ -92,7 +92,7 @@ export default function VoteLiveClient() {
     return (
       <RevealAnimation 
         founderName={data.ejected_founder.name}
-        isImpostor={data.ejected_founder.is_impostor === 1}
+        isImpostor={data.ejected_founder.is_impostor}
         remainingCount={data.remaining_founders}
         onComplete={() => setAnimating(false)}
       />

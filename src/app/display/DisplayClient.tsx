@@ -9,7 +9,7 @@ type PublicStatusResponse = {
   remaining_founders: number;
   ejected_founder: {
     name: string;
-    is_impostor: number;
+    is_impostor: boolean;
   } | null;
 };
 
@@ -51,7 +51,7 @@ export default function DisplayClient() {
     return (
       <RevealAnimation 
         founderName={data.ejected_founder.name}
-        isImpostor={data.ejected_founder.is_impostor === 1}
+        isImpostor={data.ejected_founder.is_impostor}
         remainingCount={data.remaining_founders}
         onComplete={() => setAnimating(false)}
       />
@@ -111,6 +111,13 @@ export default function DisplayClient() {
           <h1 className="font-display font-bold text-6xl text-crew-white drop-shadow-md">
             Round Complete
           </h1>
+          {data.ejected_founder && (
+            <p className={`font-display font-bold text-4xl ${
+              data.ejected_founder.is_impostor ? 'text-crew-red' : 'text-crew-cyan'
+            } drop-shadow-md`}>
+              {data.ejected_founder.name} was {data.ejected_founder.is_impostor ? '' : 'not '}The Impostor.
+            </p>
+          )}
           <p className="font-body text-4xl text-crew-white/70">
             {data.remaining_founders} founders remain. Waiting for the next round.
           </p>

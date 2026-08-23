@@ -20,7 +20,10 @@ export async function GET() {
     if (currentRound.status === "revealed") {
       const { rows } = await query("SELECT name, is_impostor FROM founders WHERE ejected_round = $1", [currentRound.id]);
       if (rows.length > 0) {
-        ejected_founder = rows[0];
+        ejected_founder = {
+          name: rows[0].name,
+          is_impostor: Number(rows[0].is_impostor) === 1,
+        };
       }
     }
 

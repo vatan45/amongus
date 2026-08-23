@@ -24,9 +24,13 @@ export async function GET() {
         GROUP BY f.id
         ORDER BY vote_count DESC
       `, [currentRound.id]);
-      tallies = rows;
+      tallies = rows.map(r => ({
+        ...r,
+        founder_id: Number(r.founder_id),
+        vote_count: Number(r.vote_count),
+      }));
 
-      totalVotes = tallies.reduce((sum, t) => sum + (Number(t.vote_count) || 0), 0);
+      totalVotes = tallies.reduce((sum, t) => sum + (t.vote_count as number), 0);
     }
 
     return NextResponse.json({ rounds, currentRound, tallies, totalCodes, totalVotes });
