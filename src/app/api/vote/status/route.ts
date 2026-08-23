@@ -3,6 +3,8 @@ import { query } from "@/lib/db";
 import { verifyAudienceSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+export const revalidate = 0;
 
 export async function GET() {
   try {
@@ -40,6 +42,12 @@ export async function GET() {
       }
     }
 
+    const headers = {
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "CDN-Cache-Control": "no-store",
+      "Vercel-CDN-Cache-Control": "no-store",
+    };
+
     return NextResponse.json({
       status: currentRound.status,
       round_number: currentRound.round_number,
@@ -47,7 +55,7 @@ export async function GET() {
       hasVoted,
       remaining_founders,
       ejected_founder
-    });
+    }, { headers });
   } catch (error) {
     console.error("Vote status error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

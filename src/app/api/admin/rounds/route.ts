@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+export const revalidate = 0;
 
 export async function GET() {
   try {
@@ -33,7 +35,13 @@ export async function GET() {
       totalVotes = tallies.reduce((sum, t) => sum + (t.vote_count as number), 0);
     }
 
-    return NextResponse.json({ rounds, currentRound, tallies, totalCodes, totalVotes });
+    const headers = {
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "CDN-Cache-Control": "no-store",
+      "Vercel-CDN-Cache-Control": "no-store",
+    };
+
+    return NextResponse.json({ rounds, currentRound, tallies, totalCodes, totalVotes }, { headers });
   } catch (error) {
     console.error("Error fetching rounds:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

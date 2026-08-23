@@ -68,11 +68,21 @@ export default function RoundController() {
     }
 
     setActioning(true);
-    await fetch("/api/admin/rounds", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, founder_id }),
-    });
+    try {
+      const res = await fetch("/api/admin/rounds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, founder_id }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "Request failed" }));
+        alert(`Error: ${err.error || "Unknown error"}`);
+      }
+    } catch (err) {
+      console.error("handleAction fetch error:", err);
+      alert("Network error — please check your connection and try again.");
+    }
 
     setTieBreakerMode(false);
     setActioning(false);

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+export const revalidate = 0;
 
 export async function GET() {
   try {
@@ -27,12 +29,18 @@ export async function GET() {
       }
     }
 
+    const headers = {
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "CDN-Cache-Control": "no-store",
+      "Vercel-CDN-Cache-Control": "no-store",
+    };
+
     return NextResponse.json({
       status: currentRound.status,
       round_number: currentRound.round_number,
       remaining_founders,
       ejected_founder
-    });
+    }, { headers });
   } catch (error) {
     console.error("Public status error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
