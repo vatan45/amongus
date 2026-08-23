@@ -54,8 +54,9 @@ export default function RoundController() {
       if (tallies.length === 0) return;
       
       // Find lowest voted founder(s)
-      const minVotes = Math.min(...tallies.map(t => t.vote_count));
-      const candidates = tallies.filter(t => t.vote_count === minVotes);
+      // PostgreSQL returns COUNT as a string; coerce to number for reliable comparison
+      const minVotes = Math.min(...tallies.map(t => Number(t.vote_count)));
+      const candidates = tallies.filter(t => Number(t.vote_count) === minVotes);
       
       if (candidates.length > 1) {
         setTiedFounders(candidates);
