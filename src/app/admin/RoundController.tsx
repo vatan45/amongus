@@ -53,10 +53,10 @@ export default function RoundController() {
     if (action === "eject" && !founder_id) {
       if (tallies.length === 0) return;
       
-      // Find lowest voted founder(s)
+      // Find highest voted founder(s) (most votes)
       // PostgreSQL returns COUNT as a string; coerce to number for reliable comparison
-      const minVotes = Math.min(...tallies.map(t => Number(t.vote_count)));
-      const candidates = tallies.filter(t => Number(t.vote_count) === minVotes);
+      const maxVotes = Math.max(...tallies.map(t => Number(t.vote_count)));
+      const candidates = tallies.filter(t => Number(t.vote_count) === maxVotes);
       
       if (candidates.length > 1) {
         setTiedFounders(candidates);
@@ -141,7 +141,7 @@ export default function RoundController() {
                 disabled={actioning}
                 variant="primary"
               >
-                Eject Lowest Voted & Reveal
+                Eject Most Voted & Reveal
               </Button>
             )}
           </div>
@@ -166,7 +166,7 @@ export default function RoundController() {
       {tieBreakerMode && (
         <Card title="⚠️ TIE BREAKER REQUIRED" accent="linear-gradient(90deg, #ED5F21 0%, #C51111 100%)">
           <p className="text-crew-white font-body mb-4">
-            Multiple founders tied for the lowest votes ({tiedFounders[0].vote_count}). 
+            Multiple founders tied for the most votes ({tiedFounders[0]?.vote_count || 0}). 
             Manually select who to eject:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -178,7 +178,7 @@ export default function RoundController() {
                 onClick={() => handleAction("eject", t.founder_id)}
                 disabled={actioning}
               >
-                Eject {t.name}
+                Eject {t.name} ({t.vote_count} votes)
               </Button>
             ))}
           </div>
@@ -196,26 +196,26 @@ export default function RoundController() {
                <p className="text-crew-white/50 text-center py-4">No votes cast.</p>
              ) : (
                (() => {
-                 const maxVotesOverall = Math.max(...tallies.map(x => x.vote_count));
-                 const minVotesOverall = Math.min(...tallies.map(x => x.vote_count));
+                 const maxVotesOverall = Math.max(...tallies.map(x => Number(x.vote_count)));
                  const isClosed = currentRound.status === 'voting_closed' || currentRound.status === 'revealed';
 
                  return tallies.map((t) => {
+                   const voteCountNum = Number(t.vote_count);
                    // Avoid division by zero
-                   const percentage = maxVotesOverall > 0 ? Math.round((t.vote_count / maxVotesOverall) * 100) : 0;
-                   const isLowest = t.vote_count === minVotesOverall;
+                   const percentage = maxVotesOverall > 0 ? Math.round((voteCountNum / maxVotesOverall) * 100) : 0;
+                   const isHighest = voteCountNum === maxVotesOverall && maxVotesOverall > 0;
                    
                    return (
                      <div key={t.founder_id} className="relative">
                        <div className="flex justify-between items-end mb-1 relative z-10">
-                         <span className={`font-display font-bold ${isClosed && isLowest ? 'text-crew-red' : 'text-crew-white'}`}>
-                           {t.name} {isClosed && isLowest && '🎯'}
+                         <span className={`font-display font-bold ${isClosed && isHighest ? 'text-crew-red' : 'text-crew-white'}`}>
+                           {t.name} {isClosed && isHighest && '🎯'}
                          </span>
-                         <span className="font-mono text-crew-cyan">{t.vote_count} votes</span>
+                         <span className="font-mono text-crew-cyan">{voteCountNum} votes</span>
                        </div>
                        <div className="w-full h-3 bg-space-900 rounded-full overflow-hidden">
                          <div 
-                           className={`h-full rounded-full transition-all duration-500 ${isClosed && isLowest ? 'bg-crew-red shadow-[0_0_10px_rgba(255,0,0,0.5)]' : 'bg-crew-blue'}`}
+                           className={`h-full rounded-full transition-all duration-500 ${isClosed && isHighest ? 'bg-crew-red shadow-[0_0_10px_rgba(255,0,0,0.5)]' : 'bg-crew-blue'}`}
                            style={{ width: `${percentage}%` }}
                          />
                        </div>

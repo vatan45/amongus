@@ -108,36 +108,41 @@ export default function DisplayClient() {
       {(data.status === "revealed" && !animating) && (
         <>
           {data.ejected_founder ? (
-            <div className="flex flex-col items-center gap-8">
+            <div className="flex flex-col items-center gap-6 animate-pop-out">
               {/* Ejected crewmate floating away */}
-              <div className="animate-float opacity-40">
-                <Crewmate color={data.ejected_founder.is_impostor ? "red" : "cyan"} size={120} />
+              <div className="animate-float opacity-50 mb-2">
+                <Crewmate color={data.ejected_founder.is_impostor ? "red" : "cyan"} size={140} />
               </div>
 
-              {/* Ejection result */}
-              <h1 className="font-display font-bold text-5xl md:text-7xl text-crew-white drop-shadow-md">
-                {data.ejected_founder.name} was ejected.
-              </h1>
+              {/* Ejection result — Name pops out huge */}
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-crew-yellow font-display font-black text-6xl md:text-9xl uppercase tracking-wider scale-110 drop-shadow-[0_0_50px_rgba(245,245,87,0.9)] animate-pulse-glow">
+                  {data.ejected_founder.name}
+                </span>
+                <span className="font-display font-bold text-4xl md:text-6xl text-crew-white drop-shadow-md">
+                  was ejected.
+                </span>
+              </div>
 
-              {/* Impostor verdict — big and dramatic */}
-              <div className={`px-8 py-6 rounded-2xl border-4 ${
+              {/* Impostor verdict — big and dramatic with glow */}
+              <div className={`px-10 py-6 rounded-2xl border-4 mt-4 ${
                 data.ejected_founder.is_impostor 
-                  ? 'border-crew-red bg-crew-red/10 shadow-[0_0_40px_rgba(255,0,0,0.3)]' 
-                  : 'border-crew-cyan bg-crew-cyan/10 shadow-[0_0_40px_rgba(0,255,255,0.3)]'
+                  ? 'border-crew-red bg-crew-red/20 shadow-[0_0_60px_rgba(255,0,0,0.5)]' 
+                  : 'border-crew-cyan bg-crew-cyan/20 shadow-[0_0_60px_rgba(0,255,255,0.5)]'
               }`}>
-                <p className={`font-display font-bold text-4xl md:text-6xl tracking-wide ${
+                <p className={`font-display font-black text-4xl md:text-7xl tracking-wide ${
                   data.ejected_founder.is_impostor ? 'text-crew-red' : 'text-crew-cyan'
-                } drop-shadow-lg`}>
+                } drop-shadow-lg animate-bounce-subtle`}>
                   {data.ejected_founder.is_impostor 
-                    ? `${data.ejected_founder.name} was The Impostor.` 
-                    : `${data.ejected_founder.name} was not The Impostor.`
+                    ? `🔴 ${data.ejected_founder.name} was The Impostor.` 
+                    : `🔵 ${data.ejected_founder.name} was not The Impostor.`
                   }
                 </p>
               </div>
 
               {/* Remaining count */}
-              <p className="font-body text-3xl md:text-4xl text-crew-white/70 mt-4">
-                {data.remaining_founders} {data.remaining_founders === 1 ? 'founder remains' : 'founders remain'}.
+              <p className="font-body text-3xl md:text-5xl text-crew-white/80 mt-6 font-semibold">
+                🚀 {data.remaining_founders} {data.remaining_founders === 1 ? 'founder remains' : 'founders remain'}.
               </p>
             </div>
           ) : (

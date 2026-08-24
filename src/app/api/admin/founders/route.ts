@@ -61,3 +61,20 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const { id } = await request.json();
+    if (!id) return NextResponse.json({ error: "ID is required" }, { status: 400 });
+
+    // Delete associated votes first to satisfy foreign key constraint
+    await query("DELETE FROM votes WHERE founder_id = $1", [id]);
+    await query("DELETE FROM founders WHERE id = $1", [id]);
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting founder:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+

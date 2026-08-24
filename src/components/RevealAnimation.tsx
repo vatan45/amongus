@@ -51,28 +51,34 @@ export function RevealAnimation({ founderName, isImpostor, remainingCount, onCom
 
       {/* Text Reveal Card */}
       {(phase > 0) && (
-        <div className="animate-fade-in relative z-10 w-[90%] max-w-2xl bg-space-900 border-4 border-crew-white rounded-xl p-8 text-center shadow-[0_0_50px_rgba(255,255,255,0.1)]">
-          <div className="mb-4 overflow-hidden whitespace-nowrap border-r-4 border-transparent mx-auto text-crew-white text-2xl md:text-4xl animate-typewriter w-fit max-w-full">
-            {founderName} was ejected.
+        <div className="animate-pop-out relative z-10 w-[92%] max-w-3xl bg-space-900/95 border-4 border-crew-white rounded-2xl p-8 md:p-12 text-center shadow-[0_0_80px_rgba(255,255,255,0.25)] backdrop-blur-md">
+          {/* Ejected Name Pop-Out Banner */}
+          <div className="mb-6 flex flex-col items-center justify-center gap-3">
+            <span className="inline-block text-crew-yellow text-5xl md:text-8xl font-black uppercase tracking-wider scale-110 drop-shadow-[0_0_35px_rgba(245,245,87,0.9)] animate-pulse-glow">
+              {founderName}
+            </span>
+            <span className="text-crew-white text-3xl md:text-5xl font-bold tracking-wide drop-shadow-md">
+              was ejected.
+            </span>
           </div>
 
           {phase >= 2 && (
-            <div className="animate-fade-in mt-6">
+            <div className="animate-pop-out mt-8">
               {isImpostor ? (
-                <div className="text-crew-red text-3xl md:text-5xl font-bold tracking-widest drop-shadow-[0_0_15px_rgba(255,0,0,0.8)]">
-                  {founderName} was The Impostor.
+                <div className="inline-block px-6 py-4 rounded-xl bg-crew-red/20 border-3 border-crew-red text-crew-red text-3xl md:text-5xl font-extrabold tracking-widest drop-shadow-[0_0_25px_rgba(255,0,0,0.9)] animate-bounce-subtle">
+                  🔴 {founderName} was The Impostor.
                 </div>
               ) : (
-                <div className="text-crew-cyan text-3xl md:text-5xl font-bold tracking-widest drop-shadow-[0_0_15px_rgba(0,255,255,0.8)]">
-                  {founderName} was not The Impostor.
+                <div className="inline-block px-6 py-4 rounded-xl bg-crew-cyan/20 border-3 border-crew-cyan text-crew-cyan text-3xl md:text-5xl font-extrabold tracking-widest drop-shadow-[0_0_25px_rgba(0,255,255,0.9)] animate-bounce-subtle">
+                  🔵 {founderName} was not The Impostor.
                 </div>
               )}
             </div>
           )}
 
           {phase >= 3 && (
-            <div className="animate-fade-in mt-8 text-crew-white/70 font-body text-xl">
-              {remainingCount} {remainingCount === 1 ? "founder remains" : "founders remain"}.
+            <div className="animate-fade-in mt-8 text-crew-white/80 font-body text-2xl md:text-3xl font-semibold">
+              🚀 {remainingCount} {remainingCount === 1 ? "founder remains" : "founders remain"}.
             </div>
           )}
         </div>

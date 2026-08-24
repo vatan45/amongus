@@ -127,6 +127,32 @@ export default function FoundersManager() {
     fetchFounders();
   }
 
+  async function handleDelete(founder: Founder) {
+    if (!confirm(`Are you sure you want to permanently delete "${founder.name}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/admin/founders", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: founder.id }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "Failed to delete" }));
+        alert(`Error: ${err.error || "Failed to delete"}`);
+      } else {
+        if (isEditing?.id === founder.id) {
+          cancelForm();
+        }
+        fetchFounders();
+      }
+    } catch {
+      alert("Network error while deleting founder.");
+    }
+  }
+
   if (loading) return <div className="text-crew-white">Loading roster...</div>;
 
   const impostorCount = founders.filter(f => f.is_impostor === 1).length;
@@ -227,12 +253,22 @@ export default function FoundersManager() {
                 <span className={`text-[10px] uppercase tracking-wider font-bold ${founder.status === 'active' ? 'text-crew-cyan' : 'text-crew-red'}`}>
                   {founder.status}
                 </span>
-                <button 
-                  onClick={() => handleEdit(founder)}
-                  className="text-xs text-crew-white/70 hover:text-white underline decoration-crew-white/30"
-                >
-                  Edit
-                </button>
+                <div className="flex gap-2.5 items-center">
+                  <button 
+                    onClick={() => handleEdit(founder)}
+                    className="text-xs text-crew-white/70 hover:text-white underline decoration-crew-white/30 transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <span className="text-crew-white/20 text-xs">•</span>
+                  <button 
+                    onClick={() => handleDelete(founder)}
+                    className="text-xs text-crew-red/80 hover:text-crew-red hover:underline font-bold transition-colors"
+                    title="Delete founder"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
               <button
                 onClick={() => toggleImpostor(founder)}

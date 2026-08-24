@@ -87,6 +87,16 @@ const config: Config = {
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
+        },
+        popOut: {
+          '0%': { transform: 'scale(0.3)', opacity: '0', filter: 'blur(10px)' },
+          '60%': { transform: 'scale(1.25)', opacity: '1', filter: 'blur(0px)' },
+          '80%': { transform: 'scale(0.95)' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        pulseGlow: {
+          '0%, 100%': { transform: 'scale(1)', filter: 'drop-shadow(0 0 25px rgba(245,245,87,0.8))' },
+          '50%': { transform: 'scale(1.05)', filter: 'drop-shadow(0 0 45px rgba(245,245,87,1))' },
         }
       },
       animation: {
@@ -99,6 +109,8 @@ const config: Config = {
         'eject-tumble': 'tumble 5s linear forwards',
         'typewriter': 'typewriter 2s steps(40, end) forwards',
         'fade-in': 'fadeIn 1s ease-in forwards',
+        'pop-out': 'popOut 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
       },
     },
   },
