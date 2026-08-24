@@ -107,20 +107,50 @@ export default function DisplayClient() {
 
       {(data.status === "revealed" && !animating) && (
         <>
-          <Crewmate color="cyan" size={200} />
-          <h1 className="font-display font-bold text-6xl text-crew-white drop-shadow-md">
-            Round Complete
-          </h1>
-          {data.ejected_founder && (
-            <p className={`font-display font-bold text-4xl ${
-              data.ejected_founder.is_impostor ? 'text-crew-red' : 'text-crew-cyan'
-            } drop-shadow-md`}>
-              {data.ejected_founder.name} was {data.ejected_founder.is_impostor ? '' : 'not '}The Impostor.
-            </p>
+          {data.ejected_founder ? (
+            <div className="flex flex-col items-center gap-8">
+              {/* Ejected crewmate floating away */}
+              <div className="animate-float opacity-40">
+                <Crewmate color={data.ejected_founder.is_impostor ? "red" : "cyan"} size={120} />
+              </div>
+
+              {/* Ejection result */}
+              <h1 className="font-display font-bold text-5xl md:text-7xl text-crew-white drop-shadow-md">
+                {data.ejected_founder.name} was ejected.
+              </h1>
+
+              {/* Impostor verdict — big and dramatic */}
+              <div className={`px-8 py-6 rounded-2xl border-4 ${
+                data.ejected_founder.is_impostor 
+                  ? 'border-crew-red bg-crew-red/10 shadow-[0_0_40px_rgba(255,0,0,0.3)]' 
+                  : 'border-crew-cyan bg-crew-cyan/10 shadow-[0_0_40px_rgba(0,255,255,0.3)]'
+              }`}>
+                <p className={`font-display font-bold text-4xl md:text-6xl tracking-wide ${
+                  data.ejected_founder.is_impostor ? 'text-crew-red' : 'text-crew-cyan'
+                } drop-shadow-lg`}>
+                  {data.ejected_founder.is_impostor 
+                    ? `${data.ejected_founder.name} was The Impostor.` 
+                    : `${data.ejected_founder.name} was not The Impostor.`
+                  }
+                </p>
+              </div>
+
+              {/* Remaining count */}
+              <p className="font-body text-3xl md:text-4xl text-crew-white/70 mt-4">
+                {data.remaining_founders} {data.remaining_founders === 1 ? 'founder remains' : 'founders remain'}.
+              </p>
+            </div>
+          ) : (
+            <>
+              <Crewmate color="cyan" size={200} />
+              <h1 className="font-display font-bold text-6xl text-crew-white drop-shadow-md">
+                Round Complete
+              </h1>
+              <p className="font-body text-4xl text-crew-white/70">
+                {data.remaining_founders} founders remain. Waiting for the next round.
+              </p>
+            </>
           )}
-          <p className="font-body text-4xl text-crew-white/70">
-            {data.remaining_founders} founders remain. Waiting for the next round.
-          </p>
         </>
       )}
     </div>
