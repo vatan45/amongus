@@ -19,7 +19,10 @@ export async function POST(request: Request) {
     if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 
     if (is_impostor === 1) {
-      await query("UPDATE founders SET is_impostor = 0");
+      const { rows } = await query("SELECT COUNT(*) as count FROM founders WHERE is_impostor = 1");
+      if (parseInt(rows[0].count, 10) >= 3) {
+        return NextResponse.json({ error: "Maximum of 3 impostors allowed" }, { status: 400 });
+      }
     }
 
     await query(
@@ -40,7 +43,10 @@ export async function PUT(request: Request) {
     if (!id || !name) return NextResponse.json({ error: "ID and Name are required" }, { status: 400 });
 
     if (is_impostor === 1) {
-      await query("UPDATE founders SET is_impostor = 0");
+      const { rows } = await query("SELECT COUNT(*) as count FROM founders WHERE is_impostor = 1 AND id != $1", [id]);
+      if (parseInt(rows[0].count, 10) >= 3) {
+        return NextResponse.json({ error: "Maximum of 3 impostors allowed" }, { status: 400 });
+      }
     }
 
     await query(`

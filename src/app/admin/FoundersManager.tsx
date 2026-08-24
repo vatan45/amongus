@@ -106,8 +106,12 @@ export default function FoundersManager() {
   async function toggleImpostor(founder: Founder) {
     const newValue = founder.is_impostor === 1 ? 0 : 1;
     if (newValue === 1) {
-      const current = founders.find(f => f.is_impostor === 1);
-      if (current && !confirm(`This will remove impostor status from ${current.name} and mark ${founder.name} as the Impostor. Continue?`)) {
+      const currentCount = founders.filter(f => f.is_impostor === 1).length;
+      if (currentCount >= 3) {
+        alert("Maximum of 3 impostors allowed. Remove one first.");
+        return;
+      }
+      if (!confirm(`Mark ${founder.name} as an Impostor?`)) {
         return;
       }
     }
@@ -125,12 +129,19 @@ export default function FoundersManager() {
 
   if (loading) return <div className="text-crew-white">Loading roster...</div>;
 
-  const currentImpostor = founders.find(f => f.is_impostor === 1);
+  const impostorCount = founders.filter(f => f.is_impostor === 1).length;
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-display font-bold text-crew-white">Founder Roster</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-display font-bold text-crew-white">Founder Roster</h2>
+          <span className={`text-xs font-display font-bold px-2 py-1 rounded-full ${
+            impostorCount >= 3 ? 'bg-crew-red/20 text-crew-red' : 'bg-space-600 text-crew-white/50'
+          }`}>
+            🔴 {impostorCount}/3 Impostors
+          </span>
+        </div>
         <Button size="sm" onClick={handleAdd}>+ Add Founder</Button>
       </div>
 
@@ -178,9 +189,9 @@ export default function FoundersManager() {
               <label htmlFor="is_impostor" className="text-crew-white font-display text-sm">
                 Mark as Impostor
               </label>
-              {isImpostor && currentImpostor && currentImpostor.id !== isEditing?.id && (
+              {isImpostor && impostorCount >= 3 && (!isEditing || isEditing.is_impostor !== 1) && (
                 <span className="text-xs text-crew-orange ml-auto">
-                  ⚠️ This will replace {currentImpostor.name} as the Impostor.
+                  ⚠️ Already 3 impostors assigned — save will be rejected.
                 </span>
               )}
             </div>
