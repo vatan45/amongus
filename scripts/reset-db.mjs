@@ -19,10 +19,10 @@ async function main() {
   try {
     // Drop and recreate all tables
     await client.query(`
-      DROP TABLE IF EXISTS votes;
-      DROP TABLE IF EXISTS rounds;
-      DROP TABLE IF EXISTS audience_codes;
-      DROP TABLE IF EXISTS founders;
+      DROP TABLE IF EXISTS votes CASCADE;
+      DROP TABLE IF EXISTS rounds CASCADE;
+      DROP TABLE IF EXISTS audience_codes CASCADE;
+      DROP TABLE IF EXISTS founders CASCADE;
 
       CREATE TABLE founders (
         id            SERIAL PRIMARY KEY,
